@@ -46,6 +46,7 @@ python custom_nodes/ComfyUI-UnlimitedSVG/scripts/convert_weights.py /path/to/Unl
 | `temperature` | `0` 时结果固定。示意图、图表、CAD 用 `0`-`0.3`；照片和自然场景用 `0.5`-`0.8`。 |
 | `seed` | `temperature` 大于 `0` 时生效。 |
 | `mask` | 可选。图片的透明区域，转换前会填成白色。背景透明的图片请接上 **Load Image** 的 `MASK` 输出。 |
+| `on_max_length` | 可选。SVG 还没画完就写到 `max_length` 时怎么处理：`close`（默认）把 SVG 收尾，保留已画出的部分；`error` 让这次运行报错，这样通过 API 调用 ComfyUI 的应用拿到的都是完整的图。 |
 
 把 `SVG` 输出接到 **Save SVG**。生成的 SVG 保持原图的宽高比和像素尺寸。
 
@@ -60,7 +61,7 @@ python custom_nodes/ComfyUI-UnlimitedSVG/scripts/convert_weights.py /path/to/Unl
   ![实时预览](docs/live_preview.jpg)
 
 - 照片类图片如果反复输出同样的形状，把 `temperature` 调高。
-- 输出写到 `max_length` 时，节点会在停下的位置把 SVG 收尾，控制台给出警告；想要完整画面就把 `max_length` 调大。
+- 输出写到 `max_length` 时，节点会在停下的位置把 SVG 收尾，控制台给出警告（`on_max_length` 设为 `error` 时则报错）；想要完整画面就把 `max_length` 调大。
 - RTX 5090 上每秒约 55-65 个 token，占用约 9 GB 显存；一万二千 token 的 SVG 大约 4 分钟。
 - 加载出来的模型也能接内置的 **Generate Text** 节点：连上图片，提示词写 `SVG:`，得到原始文本。
 
