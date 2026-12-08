@@ -15,7 +15,7 @@ from comfy_api.latest import io
 from comfy_api.latest._util.image_types import SVG
 from server import PromptServer
 
-from .unlimited_svg import IMAGE_SIZE, UnlimitedSVGTokenizer, fit_box, stream_generated_tokens, te
+from .unlimited_svg import IMAGE_SIZE, IMAGE_TOKEN, UnlimitedSVGTokenizer, fit_box, stream_generated_tokens, te
 
 TAG = re.compile(r'''<(/?)([A-Za-z][\w:.-]*)(?:[^<>"']|"[^"]*"|'[^']*')*?(/?)>''')
 
@@ -25,6 +25,8 @@ def load_clip(path):
     if "tokenizer_json" not in sd or "vision.sam.pos_embed" not in sd:
         raise ValueError("Not an Unlimited SVG model file. Convert the original weights with scripts/convert_weights.py.")
     tokenizer_data = {"unlimited_svg_tokenizer_json": sd.pop("tokenizer_json").numpy().tobytes().decode("utf-8")}
+    if len(UnlimitedSVGTokenizer(tokenizer_data=tokenizer_data).unlimited_svg.tokenizer) <= IMAGE_TOKEN:
+        raise RuntimeError("This ComfyUI version cannot read the tokenizer inside the model file. Update ComfyUI to 0.46.0 or newer.")
     target = SimpleNamespace(params={}, clip=te(sd["model.norm.weight"].dtype), tokenizer=UnlimitedSVGTokenizer)
     return comfy.sd.CLIP(target, embedding_directory=folder_paths.get_folder_paths("embeddings"), tokenizer_data=tokenizer_data, parameters=comfy.utils.calculate_parameters(sd), state_dict=[sd])
 
